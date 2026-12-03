@@ -28,6 +28,7 @@ public static class TelegramEndpoint
     /// <returns>The absolute address; a secret, since it holds the token.</returns>
     public static Uri Method(string botToken, string method)
     {
-        return new Uri(BaseAddress, $"bot{botToken}/{method}");
+        // A leading slash keeps the "bot<id>:" segment a path: without it, "bot123456789:" reads as a URI scheme on Linux.
+        return new Uri(BaseAddress, $"/bot{botToken}/{method}");
     }
 }
