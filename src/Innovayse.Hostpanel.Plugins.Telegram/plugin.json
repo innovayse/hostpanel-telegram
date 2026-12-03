@@ -1,0 +1,60 @@
+{
+  "manifestVersion": 2,
+  "id": "telegram",
+  "name": "Telegram",
+  "version": "1.0.0",
+  "author": "Innovayse",
+  "description": "Telegram notification channel for Hostpanel: the operator's bot posts a message to the staff chats for the business events chosen in the admin panel.",
+  "type": "App",
+  "capabilities": ["endpoints", "notificationChannel"],
+  "api": {
+    "admin": [
+      { "method": "post", "path": "/test" }
+    ]
+  },
+  "category": "Notifications",
+  "color": "#26A5E4",
+  "tags": ["telegram", "notifications", "chat", "alerts"],
+  "icon": "assets/icon.png",
+  "entryPoint": "Innovayse.Hostpanel.Plugins.Telegram.Application.TelegramNotificationPlugin",
+  "sdkVersion": "1.0",
+  "sdkPackageVersion": "3.19.0",
+  "license": "Proprietary",
+  "minHostVersion": "0.12.0",
+  "permissions": [],
+  "documentationUrl": "https://github.com/innovayse/hostpanel-telegram#readme",
+  "supportUrl": "https://github.com/innovayse/hostpanel-telegram/issues",
+  "showInIntegrations": true,
+  "integrationsCategory": "Notifications",
+  "settings": [
+    { "key": "bot_token", "label": "setting.botToken", "type": "secret", "required": true, "description": "setting.botToken.help", "placeholder": "123456789:AAxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" },
+    { "key": "operator_chat_ids", "label": "setting.operatorChatIds", "type": "text", "required": true, "description": "setting.operatorChatIds.help", "placeholder": "-1001234567890, @hostpanel_alerts" },
+    { "key": "operator_template", "label": "setting.operatorTemplate", "type": "textarea", "required": false, "default": "{text}\n{link}", "description": "setting.operatorTemplate.help" }
+  ],
+  "locales": {
+    "en": {
+      "setting.botToken": "Bot token",
+      "setting.botToken.help": "The token BotFather gave when the bot was created, such as 123456789:AA... Stored encrypted, never shown again and never written to a log.",
+      "setting.operatorChatIds": "Staff chats",
+      "setting.operatorChatIds.help": "The chats that receive staff messages, separated by commas: a numeric chat id (a group or channel id starts with -100) or the @username of a public channel. Add the bot to each chat first. Which events are sent is chosen in the admin panel under notification channels.",
+      "setting.operatorTemplate": "Staff message",
+      "setting.operatorTemplate.help": "The text of a staff message, sent as plain text. {text} is the message the panel wrote in its own language, {number} the order, invoice or ticket number and {link} the admin panel link. Blank sends {text} and {link} on two lines."
+    },
+    "ru": {
+      "setting.botToken": "Токен бота",
+      "setting.botToken.help": "Токен, который выдал BotFather при создании бота, например 123456789:AA... Хранится в зашифрованном виде, больше не показывается и не пишется в журнал.",
+      "setting.operatorChatIds": "Чаты сотрудников",
+      "setting.operatorChatIds.help": "Чаты, которые получают сообщения для персонала, через запятую: числовой id чата (id группы или канала начинается с -100) или @username публичного канала. Сначала добавьте бота в каждый чат. Какие события отправлять, выбирается в панели администратора в разделе каналов уведомлений.",
+      "setting.operatorTemplate": "Сообщение сотрудникам",
+      "setting.operatorTemplate.help": "Текст сообщения сотрудникам, отправляется как обычный текст. {text} — сообщение, написанное панелью на её языке, {number} — номер заказа, счёта или тикета, {link} — ссылка в панель администратора. Пусто: отправляются {text} и {link} в двух строках."
+    },
+    "hy": {
+      "setting.botToken": "Բոտի տոկեն",
+      "setting.botToken.help": "BotFather-ի տված տոկենը բոտը ստեղծելիս, օրինակ՝ 123456789:AA... Պահվում է գաղտնագրված, այլևս չի ցուցադրվում և չի գրվում մատյանում։",
+      "setting.operatorChatIds": "Աշխատակիցների չաթեր",
+      "setting.operatorChatIds.help": "Չաթերը, որոնք ստանում են աշխատակիցների հաղորդագրությունները, ստորակետով բաժանված՝ չաթի թվային id (խմբի կամ ալիքի id-ն սկսվում է -100-ով) կամ հանրային ալիքի @username։ Նախ բոտն ավելացրեք յուրաքանչյուր չաթ։ Որ իրադարձություններն ուղարկել, ընտրվում է ադմին վահանակի ծանուցումների ալիքների բաժնում։",
+      "setting.operatorTemplate": "Աշխատակիցների հաղորդագրություն",
+      "setting.operatorTemplate.help": "Աշխատակիցների հաղորդագրության տեքստը, ուղարկվում է որպես պարզ տեքստ։ {text}՝ վահանակի իր լեզվով գրած հաղորդագրությունը, {number}՝ պատվերի, հաշվի կամ տոմսի համարը, {link}՝ ադմին վահանակի հղումը։ Դատարկ դեպքում ուղարկվում են {text}-ը և {link}-ը երկու տողով։"
+    }
+  }
+}

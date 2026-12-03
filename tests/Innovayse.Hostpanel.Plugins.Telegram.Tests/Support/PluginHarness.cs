@@ -1,0 +1,68 @@
+using Hostpanel.Sdk.Plugins.Store;
+using Innovayse.Hostpanel.Plugins.Telegram.Application;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Time.Testing;
+
+namespace Innovayse.Hostpanel.Plugins.Telegram.Tests.Support;
+
+/// <summary>
+/// The plugin wired to the stub Telegram server, an in memory store, a capturing logger and a clock the test moves.
+/// The settings are valid by default; a test overrides one with <see cref="With"/>.
+/// </summary>
+internal sealed class PluginHarness
+{
+    /// <summary>The settings, by key without the <c>integration:telegram:</c> prefix.</summary>
+    private readonly Dictionary<string, string?> _settings = new()
+    {
+        ["bot_token"] = TelegramSamples.BotToken,
+        ["operator_chat_ids"] = TelegramSamples.OperatorChat,
+    };
+
+    /// <summary>Gets the stub Telegram server.</summary>
+    public StubHttpServer Server { get; } = new();
+
+    /// <summary>Gets the plugin store the idempotency markers live in.</summary>
+    public InMemoryPluginStore Store { get; } = new();
+
+    /// <summary>Gets the logger the plugin writes to.</summary>
+    public CapturingLogger<TelegramNotificationPlugin> Logger { get; } = new();
+
+    /// <summary>Gets the clock the back off waits on.</summary>
+    public FakeTimeProvider Time { get; } = new(new DateTimeOffset(2026, 12, 1, 12, 0, 0, TimeSpan.Zero));
+
+    /// <summary>Changes one setting.</summary>
+    /// <param name="key">The setting key.</param>
+    /// <param name="value">The value, or <see langword="null"/> to remove it.</param>
+    /// <returns>This harness.</returns>
+    public PluginHarness With(string key, string? value)
+    {
+        _settings[key] = value;
+        return this;
+    }
+
+    /// <summary>Builds the plugin on the current settings.</summary>
+    /// <returns>The plugin.</returns>
+    public TelegramNotificationPlugin Plugin()
+    {
+        var configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection(_settings.Select(s => new KeyValuePair<string, string?>("integration:telegram:" + s.Key, s.Value)))
+            .Build();
+        return new TelegramNotificationPlugin(configuration, Logger, new HttpClient(Server), Time, Store);
+    }
+
+    /// <summary>Runs an action whose back off waits on the fake clock, moving the clock until the action ends.</summary>
+    /// <typeparam name="T">The result type.</typeparam>
+    /// <param name="action">The action.</param>
+    /// <returns>The result of the action.</returns>
+    public async Task<T> RunAsync<T>(Func<Task<T>> action)
+    {
+        var task = action();
+        for (var step = 0; step < 600 && !task.IsCompleted; step++)
+        {
+            await Task.Delay(1);
+            Time.Advance(TimeSpan.FromSeconds(1));
+        }
+
+        return await task;
+    }
+}
